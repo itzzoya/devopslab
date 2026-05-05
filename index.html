@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aadhar Card Generator</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            text-align: center;
+            padding: 30px;
+            font-size: 2.5rem;
+            margin-bottom: 0;
+        }
+
+        .aadhar-form {
+            padding: 40px;
+            background: #f8f9fa;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: block;
+            font-weight: 500;
+        }
+
+        .total-amount {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .total-amount h3 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .aadhar-display {
+            font-size: 1.2rem;
+            margin-top: 15px;
+        }
+
+        .aadhar-number {
+            font-weight: bold;
+            color: #e74c3c;
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .submit-btn,
+        .cancel-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #2980b9, #1f4e79);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .cancel-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .cancel-btn:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .applications-list {
+            padding: 40px;
+            background: white;
+        }
+
+        .applications-list h2 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            text-align: center;
+        }
+
+        .applications-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .application-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .application-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .application-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+
+        .application-card p {
+            margin-bottom: 8px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .application-card strong {
+            color: #2c3e50;
+        }
+
+        .card-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            transform: translateY(-1px);
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+                padding: 20px;
+            }
+            
+            .aadhar-form,
+            .applications-list {
+                padding: 20px;
+            }
+            
+            .applications-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .submit-btn,
+            .cancel-btn {
+                width: 100%;
+                margin-bottom: 10px;
+                margin-right: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .total-amount h3 {
+                font-size: 1.5rem;
+            }
+            
+            .aadhar-number {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const App = () => {
+            const [formData, setFormData] = useState({
+                aadharNumber: '',
+                fullName: '',
+                dateOfBirth: '',
+                gender: '',
+                address: '',
+                phoneNumber: '',
+                email: '',
+                coverType: 'none'
+            });
+
+            const [errors, setErrors] = useState({});
+            const [totalAmount, setTotalAmount] = useState(2000);
+            const [applications, setApplications] = useState([]);
+            const [editingId, setEditingId] = useState(null);
+
+            const coverPrices = {
+                none: 2000,
+                plastic: 3000,
+                lamination: 4000,
+                pvc: 5000
+            };
+
+            const API_BASE_URL = 'http://localhost:8000/api';
+
+            useEffect(() => {
+                fetchApplications();
+            }, []);
+
+            const fetchApplications = async () => {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/applications`);
+                    const data = await response.json();
+                    setApplications(data);
+                } catch (error) {
+                    console.error('Error fetching applications:', error);
+                }
+            };
+
+            const validateAadharNumber = (aadhar) => {
+                // Simple validation: just check if it's 12 digits
+                return /^\d{12}$/.test(aadhar);
+            };
+
+            const validateForm = () => {
+                const newErrors = {};
+
+                if (!formData.aadharNumber) {
+                    newErrors.aadharNumber = 'Aadhar number is required';
+                } else if (!validateAadharNumber(formData.aadharNumber)) {
+                    newErrors.aadharNumber = 'Invalid Aadhar number';
+                }
+
+                if (!formData.fullName.trim()) {
+                    newErrors.fullName = 'Full name is required';
+                }
+
+                if (!formData.dateOfBirth) {
+                    newErrors.dateOfBirth = 'Date of birth is required';
+                }
+
+                if (!formData.gender) {
+                    newErrors.gender = 'Gender is required';
+                }
+
+                if (!formData.address.trim()) {
+                    newErrors.address = 'Address is required';
+                }
+
+                if (!formData.phoneNumber) {
+                    newErrors.phoneNumber = 'Phone number is required';
+                } else if (!/^\d{10}$/.test(formData.phoneNumber)) {
+                    newErrors.phoneNumber = 'Phone number must be 10 digits';
+                }
+
+                if (!formData.email) {
+                    newErrors.email = 'Email is required';
+                } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+                    newErrors.email = 'Invalid email format';
+                }
+
+                setErrors(newErrors);
+                return Object.keys(newErrors).length === 0;
+            };
+
+            const handleInputChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({
+                    ...prev,
+                    [name]: value
+                }));
+
+                if (name === 'coverType') {
+                    setTotalAmount(coverPrices[value]);
+                }
+
+                if (errors[name]) {
+                    setErrors(prev => ({
+                        ...prev,
+                        [name]: ''
+                    }));
+                }
+            };
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                if (validateForm()) {
+                    const applicationData = {
+                        ...formData,
+                        totalAmount
+                    };
+
+                    try {
+                        let response;
+                        if (editingId) {
+                            response = await fetch(`${API_BASE_URL}/applications/${editingId}`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(applicationData)
+                            });
+                        } else {
+                            response = await fetch(`${API_BASE_URL}/applications`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(applicationData)
+                            });
+                        }
+
+                        if (response.ok) {
+                            console.log('Application submitted successfully');
+                            await fetchApplications();
+                            setFormData({
+                                aadharNumber: '',
+                                fullName: '',
+                                dateOfBirth: '',
+                                gender: '',
+                                address: '',
+                                phoneNumber: '',
+                                email: '',
+                                coverType: 'none'
+                            });
+                            setTotalAmount(2000);
+                            setEditingId(null);
+                            alert('Application submitted successfully!');
+                        } else {
+                            console.error('Failed to submit application:', response.status);
+                        }
+                    } catch (error) {
+                        console.error('Error submitting application:', error);
+                        alert('Error submitting application');
+                    }
+                }
+            };
+
+            const handleEdit = (application) => {
+                setFormData(application);
+                setTotalAmount(application.totalAmount);
+                setEditingId(application._id);
+            };
+
+            const handleDelete = async (id) => {
+                if (window.confirm('Are you sure you want to delete this application?')) {
+                    try {
+                        const response = await fetch(`${API_BASE_URL}/applications/${id}`, {
+                            method: 'DELETE'
+                        });
+                        if (response.ok) {
+                            await fetchApplications();
+                        }
+                    } catch (error) {
+                        console.error('Error deleting application:', error);
+                    }
+                }
+            };
+
+            const formatAadharNumber = (aadhar) => {
+                return aadhar.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3');
+            };
+
+            return (
+                <div className="app">
+                    <div className="container">
+                        <h1>Aadhar Card Generator</h1>
+                        
+                        <form onSubmit={handleSubmit} className="aadhar-form">
+                            <div className="form-group">
+                                <label>Aadhar Number:</label>
+                                <input
+                                    type="text"
+                                    name="aadharNumber"
+                                    value={formData.aadharNumber}
+                                    onChange={handleInputChange}
+                                    maxLength="12"
+                                    placeholder="Enter any 12-digit number"
+                                />
+                                {errors.aadharNumber && <span className="error">{errors.aadharNumber}</span>}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Full Name:</label>
+                                <input
+                                    type="text"
+                                    name="fullName"
+                                    value={formData.fullName}
+                                    onChange={handleInputChange}
+                                    placeholder="Enter full name"
+                                />
+                                {errors.fullName && <span className="error">{errors.fullName}</span>}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Date of Birth:</label>
+                                <input
+                                    type="date"
+                                    name="dateOfBirth"
+                                    value={formData.dateOfBirth}
+                                    onChange={handleInputChange}
+                                />
+                                {errors.dateOfBirth && <span className="error">{errors.dateOfBirth}</span>}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Gender:</label>
+                                <select name="gender" value={formData.gender} onChange={handleInputChange}>
+                                    <option value="">Select Gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                                {errors.gender && <span className="error">{errors.gender}</span>}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Address:</label>
+                                <textarea
+                                    name="address"
+                                    value={formData.address}
+                                    onChange={handleInputChange}
+                                    placeholder="Enter complete address"
+                                    rows="3"
+                                />
+                                {errors.address && <span className="error">{errors.address}</span>}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Phone Number:</label>
+                                <input
+                                    type="tel"
+                                    name="phoneNumber"
+                                    value={formData.phoneNumber}
+                                    onChange={handleInputChange}
+                                    maxLength="10"
+                                    placeholder="Enter 10-digit phone number"
+                                />
+                                {errors.phoneNumber && <span className="error">{errors.phoneNumber}</span>}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Email:</label>
+                                <input
+                                    type="email"
+                                    name="email"
+                                    value={formData.email}
+                                    onChange={handleInputChange}
+                                    placeholder="Enter email address"
+                                />
+                                {errors.email && <span className="error">{errors.email}</span>}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Cover Type:</label>
+                                <select name="coverType" value={formData.coverType} onChange={handleInputChange}>
+                                    <option value="none">Only Aadhar Card (₹2000)</option>
+                                    <option value="plastic">Plastic Cover (₹3000)</option>
+                                    <option value="lamination">Lamination Cover (₹4000)</option>
+                                    <option value="pvc">PVC Card (₹5000)</option>
+                                </select>
+                            </div>
+
+                            <div className="total-amount">
+                                <h3>Total Amount: ₹{totalAmount}</h3>
+                                {formData.aadharNumber && validateAadharNumber(formData.aadharNumber) && (
+                                    <div className="aadhar-display">
+                                        Aadhar Number: <span className="aadhar-number">{formatAadharNumber(formData.aadharNumber)}</span>
+                                    </div>
+                                )}
+                            </div>
+
+                            <button type="submit" className="submit-btn">
+                                {editingId ? 'Update Application' : 'Submit Application'}
+                            </button>
+                            {editingId && (
+                                <button type="button" onClick={() => {
+                                    setEditingId(null);
+                                    setFormData({
+                                        aadharNumber: '',
+                                        fullName: '',
+                                        dateOfBirth: '',
+                                        gender: '',
+                                        address: '',
+                                        phoneNumber: '',
+                                        email: '',
+                                        coverType: 'none'
+                                    });
+                                    setTotalAmount(2000);
+                                }} className="cancel-btn">
+                                    Cancel Edit
+                                </button>
+                            )}
+                        </form>
+
+                        <div className="applications-list">
+                            <h2>Applications ({applications.length})</h2>
+                            {applications.length === 0 ? (
+                                <p>No applications submitted yet.</p>
+                            ) : (
+                                <div className="applications-grid">
+                                    {applications.map(app => (
+                                        <div key={app._id} className="application-card">
+                                            <h3>{app.fullName}</h3>
+                                            <p><strong>Aadhar:</strong> <span className="aadhar-number">{formatAadharNumber(app.aadharNumber)}</span></p>
+                                            <p><strong>Phone:</strong> {app.phoneNumber}</p>
+                                            <p><strong>Email:</strong> {app.email}</p>
+                                            <p><strong>Cover:</strong> {app.coverType.charAt(0).toUpperCase() + app.coverType.slice(1)}</p>
+                                            <p><strong>Amount:</strong> ₹{app.totalAmount}</p>
+                                            <p><strong>Applied:</strong> {new Date(app.createdAt).toLocaleString()}</p>
+                                            <div className="card-actions">
+                                                <button onClick={() => handleEdit(app)} className="edit-btn">Edit</button>
+                                                <button onClick={() => handleDelete(app._id)} className="delete-btn">Delete</button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
